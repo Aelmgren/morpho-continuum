@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  sim:
+    image: nvidia/cuda:12.4.1-devel-ubuntu22.04  # or a lighter MuJoCo base if preferred
+    container_name: morpho-sim
+    runtime: nvidia
+    volumes:
+      - ./sim:/workspace/sim
+      - ./software:/workspace/software
+      - ./cad:/workspace/cad
+    working_dir: /workspace
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - MUJOCO_GL=egl
+    command: sleep infinity  # keep alive for interactive use
+    # For training: override command with python train.py or lerobot-train ...
+
+  # Optional: lightweight CPU-only for quick tests
+  sim-cpu:
+    image: python:3.11-slim
+    volumes:
+      - ./sim:/workspace/sim
+    working_dir: /workspace
+    command: sleep infinity
+
+# Usage:
+# docker compose up -d sim
+# docker compose exec sim bash
+# Then pip install mujoco gymnasium etc. or use a custom Dockerfile later.
